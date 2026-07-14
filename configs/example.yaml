@@ -1,0 +1,31 @@
+# Config used to generate the committed example figures/numbers in the README.
+# Synthetic two-domain benchmark, trained enough on a CPU (~20 min) to tell an honest
+# story: a real OOD drop, partial recovery from targeted augmentation, and a spray
+# tradeoff with a meaningful weed-recall range. Not a substitute for a full CWFID run.
+#   python scripts/run_all.py --override configs/example.yaml
+
+device: cpu
+data:
+  dataset: synthetic
+  image_size: [176, 176]
+  ood_mode: domain
+  synthetic:
+    n_train: 72
+    n_val: 18
+    n_ood: 36
+
+train:
+  epochs: 30
+  batch_size: 8
+  lr: 0.001
+  num_workers: 0
+  loss: ce_dice
+  class_weights: [1.0, 2.0, 5.0]   # weed pixels are rare — upweight them
+
+model:
+  arch: unet
+  encoder: resnet18
+  pretrained: true
+
+paths:
+  outputs: outputs/examples

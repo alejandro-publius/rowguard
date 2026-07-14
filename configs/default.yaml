@@ -1,0 +1,78 @@
+# RowGuard — single source of truth for hyperparameters and paths.
+#
+# Override any subset of these keys with a second YAML file (e.g. configs/smoke.yaml)
+# or from the command line:  --set train.epochs=5 --set model.pretrained=false
+#
+# The two shipped override files are:
+#   configs/smoke.yaml  — tiny synthetic run that finishes on a laptop CPU in minutes
+#   configs/cwfid.yaml  — full CWFID run for a Colab/Kaggle GPU
+
+seed: 42
+device: auto                 # auto | cpu | cuda
+deterministic: true
+
+data:
+  # 'synthetic' is the zero-dependency default so everything runs offline on a CPU.
+  # 'cwfid' is the primary REAL benchmark (one override away: --override configs/cwfid.yaml).
+  # 'phenobench' is the larger option (set phenobench_dir; see README).
+  dataset: synthetic         # synthetic | cwfid | phenobench
+  cwfid_dir: data/cwfid      # must contain images/, masks/, annotations/, train_test_split.yaml
+  phenobench_dir: data/phenobench   # extracted PhenoBench (train/ and val/ with images/ + semantics/)
+  synthetic_dir: data/synthetic
+  num_classes: 3
+  class_names: [soil, crop, weed]
+  image_size: [256, 256]     # [H, W] the model trains/evaluates at
+  val_fraction: 0.2          # fraction of CWFID train ids held out as in-distribution validation
+
+  # ---- Out-of-distribution (OOD) protocol ----
+  # synthetic dataset: OOD is domain B — a genuinely different field (soil), growth stage
+  #   (smaller seedlings), illumination and blur than the train/val domain A.
+  # cwfid dataset: OOD is the held-out CWFID test images re-rendered under adverse imaging
+  #   conditions (dimmer + cooler light, defocus blur, JPEG). CWFID is a single field at a
+  #   single growth stage, so this imaging-condition shift is used as a documented proxy for
+  #   the field/stage shift a sprayer meets in deployment.
+  ood_mode: auto             # auto | domain | corruption
+  ood_corruption:            # used when the effective OOD mode is 'corruption'
+    brightness: 0.6          # multiply luminance (dimmer, e.g. overcast / shade)
+    color_gain: [0.9, 1.0, 1.18]   # per-channel RGB gain (cooler / bluer cast)
+    blur_sigma: 1.6          # Gaussian defocus blur
+    jpeg_quality: 40         # recompression artifacts (0 disables)
+
+  synthetic:                 # only used when dataset == synthetic
+    n_train: 64
+    n_val: 16
+    n_ood: 24
+
+train:
+  epochs: 25
+  batch_size: 8
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 2
+  loss: ce_dice              # ce | dice | ce_dice
+  class_weights: null        # null, or [w_soil, w_crop, w_weed] to upweight rare classes
+  augment: baseline          # baseline | robust  (robust = targeted robustness augmentation)
+  amp: false                 # mixed precision (set true on GPU)
+  early_stop_patience: 0     # 0 disables early stopping
+
+model:
+  arch: unet                 # unet | deeplabv3plus | tv_deeplabv3
+  encoder: resnet34          # smp encoder name (ignored by tv_deeplabv3, which uses resnet50)
+  pretrained: true           # ImageNet-pretrained encoder (needs network on first run)
+
+spray:
+  grid: [8, 8]               # [rows, cols] cells per image
+  weed_fraction_threshold: 0.02   # spray a cell if predicted weed-pixel fraction exceeds this
+  thresholds: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3]  # swept for the tradeoff curve
+  uncertainty:
+    enabled: true
+    metric: max_prob         # max_prob | entropy
+    # cells whose mean confidence is below this default to spray (the safe choice).
+    # Segmentation nets are overconfident, so this sits high in the max-prob range
+    # (typically 0.8-1.0); 0.9 sprays roughly the least-confident quarter of cells.
+    confidence_threshold: 0.9
+
+paths:
+  outputs: outputs
+  results: results
+  checkpoints: outputs/checkpoints

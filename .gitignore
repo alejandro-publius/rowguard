@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Datasets (downloaded / generated)
+data/cwfid/
+data/phenobench/
+data/synthetic/
+
+# Runtime outputs — keep only the committed example figures under outputs/examples/
+outputs/*
+!outputs/examples/
+results/
+
+# Model weights
+*.pt
+*.pth
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.ipynb_checkpoints/
+
+# Logs
+*.log

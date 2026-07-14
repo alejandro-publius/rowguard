@@ -1,0 +1,14 @@
+# RowGuard dependencies.
+# Install the CPU build of torch for laptop smoke tests, or the CUDA build on Colab/Kaggle.
+# CPU:  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# CUDA: pip install torch torchvision            (default index picks the CUDA wheel on Colab/Kaggle)
+
+torch>=2.3          # torch.amp.GradScaler("cuda") device-arg API is used for mixed precision
+torchvision>=0.18
+segmentation-models-pytorch>=0.3.3
+numpy>=1.23,<2.0
+pillow>=9.0
+pyyaml>=6.0
+matplotlib>=3.6
+scikit-image>=0.19
+pandas>=1.5

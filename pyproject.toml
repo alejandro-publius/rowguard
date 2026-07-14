@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rowguard"
+version = "0.1.0"
+description = "Semantic segmentation of agricultural fields (soil/crop/weed) with domain-shift robustness analysis and a precision-spray decision layer."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Alex Schroeder" }]
+dependencies = [
+    "torch>=2.3",
+    "torchvision>=0.18",
+    "segmentation-models-pytorch>=0.3.3",
+    "numpy>=1.23,<2.0",
+    "pillow>=9.0",
+    "pyyaml>=6.0",
+    "matplotlib>=3.6",
+    "scikit-image>=0.19",
+    "pandas>=1.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["rowguard*"]

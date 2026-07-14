@@ -1,0 +1,24 @@
+# Laptop-CPU smoke test: tiny synthetic dataset, no pretrained download, 2 epochs.
+# Run:  python scripts/run_all.py --config configs/default.yaml --override configs/smoke.yaml
+# Finishes end-to-end in a few minutes on a CPU and exercises every stage of the pipeline.
+
+device: cpu
+deterministic: true
+
+data:
+  dataset: synthetic
+  image_size: [128, 128]
+  synthetic:
+    n_train: 16
+    n_val: 6
+    n_ood: 8
+
+train:
+  epochs: 2
+  batch_size: 4
+  num_workers: 0
+
+model:
+  arch: unet
+  encoder: resnet18
+  pretrained: false          # avoid any network download during a smoke test

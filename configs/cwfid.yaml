@@ -1,0 +1,28 @@
+# Full CWFID run for a Colab/Kaggle GPU.
+#   1. python scripts/download_cwfid.py           # fetches the public CWFID dataset
+#   2. python scripts/run_all.py --config configs/default.yaml --override configs/cwfid.yaml
+#
+# CWFID is a single organic carrot field imaged at the early-true-leaf stage, so it has no
+# natural field/stage split. The OOD set is therefore the held-out CWFID *test* images under
+# an adverse imaging-condition shift (see data.ood_corruption). This is documented in the README.
+
+device: auto
+data:
+  dataset: cwfid
+  cwfid_dir: data/cwfid
+  image_size: [256, 256]
+  val_fraction: 0.25
+  ood_mode: corruption
+
+train:
+  epochs: 60
+  batch_size: 8
+  lr: 0.0005
+  loss: ce_dice
+  class_weights: [1.0, 2.0, 4.0]   # crop and (especially) weed pixels are rare in CWFID
+  amp: true
+
+model:
+  arch: deeplabv3plus
+  encoder: resnet34
+  pretrained: true
